@@ -9,7 +9,9 @@ public class GateInteraction : MonoBehaviour
 
     private void Update()
     {
-        if (playerInRange && Input.GetKeyDown(KeyCode.E))
+        if (playerInRange &&
+            dialogueUI.CanInteract &&
+            Input.GetKeyDown(KeyCode.E))
         {
             dialogueUI.ShowMessage(dialogueMessage);
         }
