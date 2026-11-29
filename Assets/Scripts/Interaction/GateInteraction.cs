@@ -2,8 +2,11 @@ using UnityEngine;
 
 public class GateInteraction : MonoBehaviour
 {
-    [SerializeField] private string dialogueMessage;
+    [Header("Dialogue")]
     [SerializeField] private DialogueUI dialogueUI;
+
+    [SerializeField]
+    private DialogueUI.DialogueLine[] dialogueLines;
 
     private bool playerInRange;
 
@@ -13,7 +16,7 @@ public class GateInteraction : MonoBehaviour
             dialogueUI.CanInteract &&
             Input.GetKeyDown(KeyCode.E))
         {
-            dialogueUI.ShowMessage(dialogueMessage);
+            dialogueUI.ShowConversation(dialogueLines);
         }
     }
 

@@ -9,16 +9,25 @@ public class DialogueUI : MonoBehaviour
     [SerializeField] private TMP_Text speakerName;
     [SerializeField] private TMP_Text dialogueText;
 
+    [Header("Typewriter Settings")]
+    [SerializeField, Min(0f)]
+    private float charactersPerSecond = 45f;
+
     private DialogueLine[] currentLines;
     private int currentIndex;
     private int lastInputFrame = -1;
 
     private Action onComplete;
 
+    private bool interactionLocked;
+
+    // Typewriter state.
+    private bool isTyping;
+    private int totalCharacters;
+    private float revealedCharacters;
+
     public bool IsOpen { get; private set; }
 
-    private bool interactionLocked;
-    
     public bool CanInteract =>
         !interactionLocked &&
         !IsOpen &&
@@ -51,12 +60,33 @@ public class DialogueUI : MonoBehaviour
 
     private void Update()
     {
-        if (IsOpen &&
-            Input.GetKeyDown(KeyCode.E) &&
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        // Handle dialogue input.
+        if (Input.GetKeyDown(KeyCode.E) &&
             Time.frameCount != lastInputFrame)
         {
             lastInputFrame = Time.frameCount;
-            AdvanceDialogue();
+
+            if (isTyping)
+            {
+                FinishTyping();
+            }
+            else
+            {
+                AdvanceDialogue();
+            }
+
+            return;
+        }
+
+        // Continue revealing the current message.
+        if (isTyping)
+        {
+            UpdateTypewriter();
         }
     }
 
@@ -91,11 +121,55 @@ public class DialogueUI : MonoBehaviour
     {
         DialogueLine line = currentLines[currentIndex];
 
+        // Display the speaker name immediately.
         speakerName.text = line.speaker;
-        speakerName.gameObject.SetActive(
-            !string.IsNullOrEmpty(line.speaker));
 
+        speakerName.gameObject.SetActive(
+            !string.IsNullOrEmpty(line.speaker)
+        );
+
+        // Prepare the complete dialogue text.
         dialogueText.text = line.message;
+
+        dialogueText.maxVisibleCharacters = int.MaxValue;
+        dialogueText.ForceMeshUpdate();
+
+        totalCharacters = dialogueText.textInfo.characterCount;
+        revealedCharacters = 0f;
+
+        // A speed of zero disables the typewriter effect.
+        if (charactersPerSecond <= 0f ||
+            totalCharacters == 0)
+        {
+            FinishTyping();
+            return;
+        }
+
+        // Hide all message characters initially.
+        dialogueText.maxVisibleCharacters = 0;
+        isTyping = true;
+    }
+
+    private void UpdateTypewriter()
+    {
+        revealedCharacters +=
+            charactersPerSecond * Time.unscaledDeltaTime;
+
+        dialogueText.maxVisibleCharacters = Mathf.Min(
+            Mathf.FloorToInt(revealedCharacters),
+            totalCharacters
+        );
+
+        if (dialogueText.maxVisibleCharacters >= totalCharacters)
+        {
+            FinishTyping();
+        }
+    }
+
+    private void FinishTyping()
+    {
+        dialogueText.maxVisibleCharacters = int.MaxValue;
+        isTyping = false;
     }
 
     private void AdvanceDialogue()
@@ -114,7 +188,9 @@ public class DialogueUI : MonoBehaviour
 
     private void CloseDialogue()
     {
+        isTyping = false;
         IsOpen = false;
+
         dialoguePanel.SetActive(false);
 
         Action completed = onComplete;

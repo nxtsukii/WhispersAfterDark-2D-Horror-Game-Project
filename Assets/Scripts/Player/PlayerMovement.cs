@@ -72,4 +72,32 @@ public class PlayerMovement : MonoBehaviour
             movement = Vector2.zero;
         }
     }
+
+    public void SetCutscenePose(Vector3 position, NPCFacing.Direction facing)
+    {
+        // Stop any previous movement.
+        movement = Vector2.zero;
+        playerRigidbody.linearVelocity = Vector2.zero;
+
+        // Move Miyato to the cutscene position.
+        playerRigidbody.position = new Vector2(
+            position.x, position.y
+        );
+
+        Vector2 direction = facing switch
+        {
+            NPCFacing.Direction.Right => Vector2.right,
+            NPCFacing.Direction.Left => Vector2.left,
+            NPCFacing.Direction.Up => Vector2.up,
+            _ => Vector2.down
+        };
+
+        // Set the idle animation and facing direction.
+        animator.SetFloat("MoveX", 0f);
+        animator.SetFloat("MoveY", 0f);
+        animator.SetFloat("Speed", 0f);
+
+        animator.SetFloat("LastMoveX", direction.x);
+        animator.SetFloat("LastMoveY", direction.y);
+    }
 }

@@ -8,6 +8,10 @@ public class CutsceneManager : MonoBehaviour
     [SerializeField] private DialogueUI dialogueUI;
     [SerializeField] private GameObject cutsceneCharacters;
     [SerializeField] private ScreenFade screenFade;
+    [Header("Cutscene NPCs")]
+    [SerializeField] private NPCFacing yuki;
+    [SerializeField] private NPCFacing kantei;
+    [SerializeField] private NPCFacing reisou;
 
     public bool IsRunning { get; private set; }
 
@@ -31,6 +35,64 @@ public class CutsceneManager : MonoBehaviour
         cutsceneCharacters.SetActive(showFriends);
 
         return true;
+    }
+    
+        public void ApplyFormation(CutsceneFormation formation)
+    {
+        if (!IsRunning ||
+            formation == null ||
+            yuki == null ||
+            kantei == null ||
+            reisou == null ||
+            formation.miyatoPosition == null ||
+            formation.yukiPosition == null ||
+            formation.kanteiPosition == null ||
+            formation.reisouPosition == null)
+        {
+            Debug.LogError("Cutscene formation is not configured.");
+            return;
+        }
+
+        // Position and orient Miyato.
+        playerMovement.SetCutscenePose(
+            formation.miyatoPosition.position,
+            formation.miyatoFacing
+        );
+
+        // Position and orient the three friends.
+        PositionNPC(
+            yuki,
+            formation.yukiPosition,
+            formation.yukiFacing
+        );
+
+        PositionNPC(
+            kantei,
+            formation.kanteiPosition,
+            formation.kanteiFacing
+        );
+
+        PositionNPC(
+            reisou,
+            formation.reisouPosition,
+            formation.reisouFacing
+        );
+    }
+
+    private void PositionNPC(
+        NPCFacing npc,
+        Transform positionMarker,
+        NPCFacing.Direction facing)
+    {
+        npc.transform.position = positionMarker.position;
+        npc.SetFacing(facing);
+    }
+    public void SetFriendsVisible(bool visible)
+    {
+        if (IsRunning)
+        {
+            cutsceneCharacters.SetActive(visible);
+        }
     }
 
     public void EndCutscene()
@@ -76,7 +138,7 @@ public class CutsceneManager : MonoBehaviour
         return true;
     }
 
-    private IEnumerator EndWithFade(Action completed)
+    public IEnumerator EndWithFade(Action completed = null)
     {
         // Gradually fade to black.
         yield return screenFade.FadeTo(1f, 0.9f);
