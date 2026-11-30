@@ -29,10 +29,21 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _LightRadius: 0.35
-    - _Softness: 0.05
+    - _ConeEdgeSoftness: 8
+    - _ConeHalfAngle: 30
+    - _GroupLightIntensity: 0.8
+    - _GroupLightMode: 0
+    - _GroupLightRadius: 0.25
+    - _GroupLightSoftness: 0.08
+    - _LampSoftnessFraction: 0.4
+    - _LightRadius: 0.4
+    - _PlayerGlowIntensity: 0.8
+    - _PlayerGlowRadius: 0.1
+    - _PlayerLightIntensity: 0.5
+    - _Softness: 0.1
     m_Colors:
-    - _DarknessColor: {r: 0, g: 0, b: 0, a: 0.85}
-    - _LightCenter: {r: 0.5, g: 0.5, b: 0, a: 0}
+    - _DarknessColor: {r: 0, g: 0, b: 0, a: 0.9490196}
+    - _LightCenter: {r: 0.50038815, g: 0.4999991, b: 0, a: 0}
+    - _LightDirection: {r: 0, g: -1, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

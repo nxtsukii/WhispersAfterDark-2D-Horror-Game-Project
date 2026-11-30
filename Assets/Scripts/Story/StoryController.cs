@@ -67,6 +67,20 @@ public class StoryController : MonoBehaviour
     [SerializeField]
     private DialogueUI.DialogueLine[] necklaceDialogue;
 
+    [Header("School Entrance")]
+    [SerializeField]
+    private DialogueUI.DialogueLine[] entranceBlockedDialogue;
+
+    [Header("Ending Sequence")]
+    [SerializeField]
+    private DialogueUI.DialogueLine[] endingDialogue;
+
+    [SerializeField] private GameObject endingText;
+
+    [SerializeField] private float endingFadeDuration = 1.5f;
+    [SerializeField] private float endingDialogueDelay = 0.8f;
+    [SerializeField] private float endingTextDelay = 1.5f;
+
     private IEnumerator Start()
     {
         if (openingDialogue == null ||
@@ -294,6 +308,81 @@ public class StoryController : MonoBehaviour
 
         // Unlock the main school entrance stage.
         currentStage = StoryStage.HeadingToEntrance;
+
+        Debug.Log("Story stage: " + currentStage);
+    }
+
+    public void TryEnterSchool()
+    {
+        if (cutsceneManager.IsRunning ||
+            !dialogueUI.CanInteract)
+        {
+            return;
+        }
+
+        // Prevent entering before the necklace discovery.
+        if (currentStage != StoryStage.HeadingToEntrance)
+        {
+            if (currentStage == StoryStage.Exploring ||
+                currentStage == StoryStage.ApproachingFountain ||
+                currentStage == StoryStage.SearchingNecklace)
+            {
+                dialogueUI.ShowConversation(
+                    entranceBlockedDialogue
+                );
+            }
+
+            return;
+        }
+
+        // Check that the ending is configured.
+        if (endingDialogue == null ||
+            endingDialogue.Length == 0 ||
+            endingText == null)
+        {
+            Debug.LogError("Ending sequence is not configured.");
+            return;
+        }
+
+        if (!cutsceneManager.BeginCutscene(false))
+        {
+            return;
+        }
+
+        currentStage = StoryStage.Ending;
+
+        StartCoroutine(PlayEnding());
+    }
+
+    private IEnumerator PlayEnding()
+    {
+        // Represent entering the school building.
+        yield return screenFade.FadeTo(
+            1f,
+            endingFadeDuration
+        );
+
+        // Brief pause before the conversation.
+        yield return new WaitForSecondsRealtime(
+            endingDialogueDelay
+        );
+
+        // Conversation inside the school.
+        dialogueUI.ShowConversation(endingDialogue);
+
+        yield return new WaitUntil(
+            () => !dialogueUI.IsOpen
+        );
+
+        // Brief silence after the conversation.
+        yield return new WaitForSecondsRealtime(
+            endingTextDelay
+        );
+
+        // Display the ending text.
+        endingText.SetActive(true);
+
+        currentStage = StoryStage.Complete;
 
         Debug.Log("Story stage: " + currentStage);
     }

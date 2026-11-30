@@ -8,6 +8,7 @@ public class PlayerMovement : MonoBehaviour
     private Rigidbody2D playerRigidbody;
     private Animator animator;
     private Vector2 movement;
+    public Vector2 FacingDirection { get; private set; } = Vector2.down;
 
     private bool cutsceneLocked = false;
 
@@ -45,6 +46,8 @@ public class PlayerMovement : MonoBehaviour
 
         if (movement != Vector2.zero)
         {
+            FacingDirection = movement;
+
             animator.SetFloat("LastMoveX", movement.x);
             animator.SetFloat("LastMoveY", movement.y);
         }
@@ -91,6 +94,8 @@ public class PlayerMovement : MonoBehaviour
             NPCFacing.Direction.Up => Vector2.up,
             _ => Vector2.down
         };
+
+        FacingDirection = direction;
 
         // Set the idle animation and facing direction.
         animator.SetFloat("MoveX", 0f);

@@ -87,6 +87,29 @@ public class CutsceneManager : MonoBehaviour
         npc.transform.position = positionMarker.position;
         npc.SetFacing(facing);
     }
+
+    public bool TryGetGroupLightCenter(out Vector3 center)
+    {
+        center = Vector3.zero;
+
+        if (!IsRunning ||
+            !cutsceneCharacters.activeInHierarchy ||
+            yuki == null ||
+            kantei == null ||
+            reisou == null)
+        {
+            return false;
+        }
+
+        center = (
+            playerMovement.transform.position +
+            yuki.transform.position +
+            kantei.transform.position +
+            reisou.transform.position
+        ) / 4f;
+
+        return true;
+    }
     public void SetFriendsVisible(bool visible)
     {
         if (IsRunning)
