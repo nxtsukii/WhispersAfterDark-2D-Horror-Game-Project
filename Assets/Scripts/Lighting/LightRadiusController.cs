@@ -24,6 +24,8 @@ public class LightRadiusController : MonoBehaviour
 
     private Vector4[] lampData = new Vector4[MaxLamps];
 
+    private bool lampLightsEnabled = true;
+
     private void Awake()
     {
         if (player == null ||
@@ -110,6 +112,12 @@ public class LightRadiusController : MonoBehaviour
             )
         );
 
+        if (!lampLightsEnabled)
+        {
+            runtimeMaterial.SetFloat("_LampCount", 0f);
+            return;
+        }
+        
         // Convert world-space radius into viewport units.
         float viewHeight =
             mainCamera.orthographicSize * 2f;
@@ -156,6 +164,22 @@ public class LightRadiusController : MonoBehaviour
             "_LampCount",
             lampCount
         );
+    }
+
+    public void SetLampLightsEnabled(bool value)
+    {
+        lampLightsEnabled = value;
+    }
+
+    public void SetBlinnPhongEnabled(bool value)
+    {
+        if (runtimeMaterial != null)
+        {
+            runtimeMaterial.SetFloat(
+                "_UseBlinnPhong",
+                value ? 1f : 0f
+            );
+        }
     }
 
     private void OnDestroy()

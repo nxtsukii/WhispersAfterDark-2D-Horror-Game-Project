@@ -36,6 +36,19 @@ Shader "WhispersAfterDark/Lighting/DarknessLightRadius"
         _GroupLightSoftness ("Group Edge Softness", Range(0.001, 0.5)) = 0.08
 
         _GroupLightIntensity ("Group Light Intensity", Range(0, 1)) = 0.95
+
+        [Header(Blinn Phong Settings)]
+
+        [Toggle]
+        _UseBlinnPhong ("Use Blinn Phong", Float) = 0
+
+        _LightHeight ("Relative Light Height", Range(0.1, 3)) = 1
+
+        _DiffuseWeight ("Diffuse Weight", Range(0, 1)) = 0.85
+
+        _SpecularWeight ("Specular Weight", Range(0, 1)) = 0.15
+
+        _Shininess ("Shininess", Range(1, 64)) = 16
     }
 
     SubShader
@@ -99,6 +112,12 @@ Shader "WhispersAfterDark/Lighting/DarknessLightRadius"
             float _GroupLightSoftness;
             float _GroupLightIntensity;
 
+            float _UseBlinnPhong;
+            float _LightHeight;
+            float _DiffuseWeight;
+            float _SpecularWeight;
+            float _Shininess;
+
             CBUFFER_END
 
             Varyings vert(Attributes input)
@@ -127,6 +146,53 @@ Shader "WhispersAfterDark/Lighting/DarknessLightRadius"
                 return length(difference);
             }
 
+            float BlinnPhongFactor(
+                float2 uv,
+                float2 lightCenter,
+                float radius)
+            {
+                // Preserve the original lighting model when disabled.
+                if (_UseBlinnPhong < 0.5)
+                    return 1.0;
+
+                // Direction from the pixel towards the light.
+                float2 toLight = lightCenter - uv;
+
+                toLight.x *= _ScreenParams.x / _ScreenParams.y;
+
+                // Virtual height above the 2D surface.
+                float height = max(
+                    radius * _LightHeight,
+                    0.0001
+                );
+
+                // Surface normal and viewing direction.
+                float3 N = float3(0, 0, 1);
+                float3 V = float3(0, 0, 1);
+
+                // Normalized light direction.
+                float3 L = normalize(
+                    float3(toLight, height)
+                );
+
+                // Diffuse lighting.
+                float diffuse = saturate(dot(N, L));
+
+                // Blinn-Phong halfway vector.
+                float3 H = normalize(L + V);
+
+                // Specular lighting.
+                float specular = pow(
+                    saturate(dot(N, H)),
+                    _Shininess
+                );
+
+                return saturate(
+                    _DiffuseWeight * diffuse +
+                    _SpecularWeight * specular
+                );
+            }
+
             half4 frag(Varyings input) : SV_Target
             {
                 // Moving player light.
@@ -151,6 +217,12 @@ Shader "WhispersAfterDark/Lighting/DarknessLightRadius"
                     );
 
                     illumination *= _GroupLightIntensity;
+
+                    illumination *= BlinnPhongFactor(
+                        input.uv,
+                        _LightCenter.xy,
+                        _GroupLightRadius
+                    );
                 }
 
                 // EXPLORATION: directional flashlight.
@@ -187,6 +259,12 @@ Shader "WhispersAfterDark/Lighting/DarknessLightRadius"
                     );
 
                     float flashlight = angularMask * distanceMask;
+
+                    flashlight *= BlinnPhongFactor(
+                        input.uv,
+                        _LightCenter.xy,
+                        _LightRadius
+                    );
 
                     // Small glow around Miyato himself.
                     float playerGlow = 0.0;
@@ -231,6 +309,12 @@ Shader "WhispersAfterDark/Lighting/DarknessLightRadius"
                         );
 
                     lampIllumination *= intensity;
+
+                    lampIllumination *= BlinnPhongFactor(
+                        input.uv,
+                        lamp.xy,
+                        radius
+                    );
 
                     // Combine light sources.
                     illumination = max(

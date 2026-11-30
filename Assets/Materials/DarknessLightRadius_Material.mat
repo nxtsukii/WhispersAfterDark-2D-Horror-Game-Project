@@ -12,7 +12,8 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _USEBLINNPHONG_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -31,16 +32,21 @@ Material:
     m_Floats:
     - _ConeEdgeSoftness: 8
     - _ConeHalfAngle: 30
+    - _DiffuseWeight: 0.3
     - _GroupLightIntensity: 0.8
     - _GroupLightMode: 0
     - _GroupLightRadius: 0.25
     - _GroupLightSoftness: 0.08
     - _LampSoftnessFraction: 0.4
+    - _LightHeight: 0.5
     - _LightRadius: 0.4
     - _PlayerGlowIntensity: 0.8
     - _PlayerGlowRadius: 0.1
     - _PlayerLightIntensity: 0.5
+    - _Shininess: 24
     - _Softness: 0.1
+    - _SpecularWeight: 0.7
+    - _UseBlinnPhong: 1
     m_Colors:
     - _DarknessColor: {r: 0, g: 0, b: 0, a: 0.9490196}
     - _LightCenter: {r: 0.50038815, g: 0.4999991, b: 0, a: 0}

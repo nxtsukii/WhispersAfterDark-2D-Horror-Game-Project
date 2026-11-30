@@ -10,6 +10,19 @@ public class CameraFollowShake : MonoBehaviour
     private Vector3 smoothPosition;
     private Vector3 shakeOffset = Vector3.zero;
 
+    private bool shakeEnabled = true;
+
+    public void SetShakeEnabled(bool value)
+    {
+        shakeEnabled = value;
+
+        if (!shakeEnabled)
+        {
+            StopAllCoroutines();
+            shakeOffset = Vector3.zero;
+        }
+    }
+
     private void Start()
     {
         smoothPosition = transform.position;
@@ -35,8 +48,16 @@ public class CameraFollowShake : MonoBehaviour
 
     public void Shake(float duration, float strength)
     {
+        if (!shakeEnabled)
+        {
+            return;
+        }
+
         StopAllCoroutines();
-        StartCoroutine(ShakeRoutine(duration, strength));
+
+        StartCoroutine(
+            ShakeRoutine(duration, strength)
+        );
     }
 
     private IEnumerator ShakeRoutine(float duration, float strength)
