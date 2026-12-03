@@ -24,6 +24,10 @@ public class StoryController : MonoBehaviour
     [SerializeField] private DialogueUI dialogueUI;
     [SerializeField] private ScreenFade screenFade;
 
+    [Header("Audio")]
+    [SerializeField]
+    private CourtyardAudioController audioController;
+
     [Header("Story Progress")]
     [SerializeField] private StoryStage currentStage =
         StoryStage.Opening;
@@ -126,6 +130,10 @@ public class StoryController : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(0.3f);
 
+        // Start the nighttime ambience.
+        if (audioController != null)
+            audioController.StartAmbience();
+
         // Reveal the Courtyard.
         yield return screenFade.FadeTo(0f, 1.2f);
 
@@ -173,6 +181,10 @@ public class StoryController : MonoBehaviour
 
     private IEnumerator PlayFountainNoise()
     {
+        // Play the mysterious rustling sound.
+        if (audioController != null)
+            audioController.PlayLeaves();
+        
         cameraFollowShake.Shake(
             noiseShakeDuration,
             noiseShakeStrength
@@ -224,6 +236,10 @@ public class StoryController : MonoBehaviour
 
     private IEnumerator PlayFountainScare()
     {
+        // Play the rat squeak.
+        if (audioController != null)
+            audioController.PlayRat();
+        
         // The rat suddenly jumps out.
         cameraFollowShake.Shake(
             shakeDuration,
@@ -356,6 +372,15 @@ public class StoryController : MonoBehaviour
 
     private IEnumerator PlayEnding()
     {
+        // Play the entrance sound and fade out the outdoor ambience.
+        if (audioController != null)
+        {
+            audioController.PlayGate();
+            audioController.FadeOutAmbience(
+                endingFadeDuration
+            );
+        }
+        
         // Represent entering the school building.
         yield return screenFade.FadeTo(
             1f,
@@ -381,6 +406,10 @@ public class StoryController : MonoBehaviour
 
         // Display the ending text.
         endingText.SetActive(true);
+
+        // Start the ending music.
+        if (audioController != null)
+            audioController.PlayEndingMusic();
 
         currentStage = StoryStage.Complete;
 

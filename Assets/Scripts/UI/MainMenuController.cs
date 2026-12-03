@@ -18,6 +18,9 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private Toggle fogToggle;
     [SerializeField] private Toggle cameraShakeToggle;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource menuMusicSource;
+
     [Header("Scene Transition")]
     [SerializeField] private ScreenFade screenFade;
     [SerializeField] private float fadeDuration = 1f;
@@ -88,6 +91,11 @@ public class MainMenuController : MonoBehaviour
         }
 
         PlayerPrefs.Save();
+
+        // Fade out the menu music.
+        StartCoroutine(
+            AudioFade.To(menuMusicSource, 0f, fadeDuration)
+        );
 
         // Gradually fade the menu to black.
         yield return screenFade.FadeTo(
