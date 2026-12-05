@@ -43,7 +43,7 @@ Material:
     - _PlayerGlowIntensity: 0.8
     - _PlayerGlowRadius: 0.1
     - _PlayerLightIntensity: 0.5
-    - _Shininess: 24
+    - _Shininess: 14
     - _Softness: 0.1
     - _SpecularWeight: 0.7
     - _UseBlinnPhong: 1
